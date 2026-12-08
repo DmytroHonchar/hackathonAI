@@ -68,12 +68,15 @@ export interface DispatchUiStatus {
   status: string;
 }
 
+export interface DispatchUi {
+  providers?: DispatchUiProviderItem[];
+  booking?: DispatchUiBooking;
+  status?: DispatchUiStatus;
+}
+
 export interface DispatchResponse {
   reply: string;
-  ui: {
-    providers?: DispatchUiProviderItem[];
-    booking?: DispatchUiBooking;
-    status?: DispatchUiStatus;
-  };
+  ui: DispatchUi;
   error?: string;
+  code?: string;
 }

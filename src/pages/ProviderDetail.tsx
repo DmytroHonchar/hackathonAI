@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
+import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import ProviderMap from '../components/ProviderMap';
 import BookingModal from '../components/BookingModal';
 import type { Provider } from '../lib/types';
-import { Star, MapPin, Globe, Zap, BadgeCheck, ShieldCheck, ArrowLeft, Check, Sparkles } from 'lucide-react';
-import { categoryMeta } from '../lib/categories';
+import { Star, MapPin, Globe, Zap, ArrowLeft, Check, Sparkles } from 'lucide-react';
+import { categoryMeta, providerPhoto } from '../lib/categories';
 
 export default function ProviderDetail() {
   const { id } = useParams<{ id: string }>();
@@ -14,14 +14,15 @@ export default function ProviderDetail() {
   const { user } = useAuth();
   const [provider, setProvider] = useState<Provider | null>(null);
   const [loading, setLoading] = useState(true);
-  const [showBooking, setShowBooking] = useState(false);
+  const { state } = useLocation();
+  const [showBooking, setShowBooking] = useState(Boolean(user && state?.book));
 
   useEffect(() => {
     if (!id) return;
-    supabase.from('providers').select('*').eq('id', id).maybeSingle().then(({ data }) => {
-      setProvider(data);
-      setLoading(false);
-    });
+    api<Provider>(`/providers/${id}`)
+      .then(setProvider)
+      .catch(() => setProvider(null))
+      .finally(() => setLoading(false));
   }, [id]);
 
   if (loading) {
@@ -48,7 +49,7 @@ export default function ProviderDetail() {
   const services = provider.services ?? [];
 
   function book() {
-    if (!user) { navigate('/login'); return; }
+    if (!user) { navigate('/login', { state: { bookProvider: id } }); return; }
     setShowBooking(true);
   }
 
@@ -66,7 +67,7 @@ export default function ProviderDetail() {
             <div className="card p-6 rounded-4xl">
               <div className="flex gap-4 items-start">
                 <div className="relative flex-shrink-0">
-                  <img src={provider.photo_url ?? `https://i.pravatar.cc/200?u=${provider.id}`} alt={provider.name} className="w-24 h-24 rounded-3xl object-cover bg-sand" />
+                  <img src={providerPhoto(provider)} alt={provider.name} className="w-24 h-24 rounded-3xl object-cover bg-sand" />
                   <span className={`absolute -bottom-2 -right-2 w-9 h-9 rounded-2xl grid place-items-center ring-2 ring-surface ${cat.tintBg}`}>
                     <CatIcon size={16} className={cat.tintText} />
                   </span>
@@ -84,7 +85,6 @@ export default function ProviderDetail() {
                       <span className="text-ink-faint font-normal">({provider.review_count} reviews)</span>
                     </span>
                     <span className="flex items-center gap-1 text-ink-soft"><MapPin size={14} className="text-ink-faint" />{provider.city}</span>
-                    <span className="flex items-center gap-1 text-agave-dark font-medium"><BadgeCheck size={15} className="text-agave" />Verified</span>
                   </div>
                 </div>
               </div>
@@ -117,37 +117,20 @@ export default function ProviderDetail() {
               </div>
             )}
 
-            {/* Trust */}
-            <div className="card p-5 rounded-4xl grid sm:grid-cols-3 gap-4">
-              {[
-                { icon: ShieldCheck, t: 'ID verified', d: 'Identity confirmed' },
-                { icon: BadgeCheck, t: 'Secure pay', d: 'Protected booking' },
-                { icon: Star, t: `${provider.review_count} reviews`, d: 'From real customers' },
-              ].map((v) => {
-                const Icon = v.icon;
-                return (
-                  <div key={v.t} className="flex items-center gap-2.5">
-                    <span className="w-10 h-10 rounded-2xl bg-agave-tint grid place-items-center flex-shrink-0"><Icon size={18} className="text-agave-dark" /></span>
-                    <div><p className="text-ink font-semibold text-sm">{v.t}</p><p className="text-ink-faint text-xs">{v.d}</p></div>
-                  </div>
-                );
-              })}
-            </div>
-
             {/* Map */}
             <div className="card p-5 rounded-4xl">
-              <h2 className="font-display text-lg font-semibold text-ink mb-3">Coverage area</h2>
+              <h2 className="font-display text-lg font-semibold text-ink mb-3">Where they're based</h2>
               <ProviderMap providers={[provider]} height="240px" />
             </div>
           </div>
 
           {/* Right column — booking (sticky on desktop) */}
-          <div className="hidden lg:block">
-            <div className="sticky top-24 card p-6 rounded-4xl">
+          <div>
+            <div className="lg:sticky top-24 card p-6 rounded-4xl">
               <div className="flex items-baseline gap-1.5 mb-1">
                 <span className="text-ink-faint text-sm">from</span>
                 <span className="font-display text-4xl font-semibold text-ink">£{provider.price_from}</span>
-                <span className="text-ink-faint text-sm">/ call-out</span>
+                <span className="text-ink-faint text-sm">/ hour</span>
               </div>
               {provider.distance_km != null && (
                 <p className="text-ink-soft text-sm mb-4 flex items-center gap-1"><MapPin size={14} className="text-clay" />{Number(provider.distance_km).toFixed(1)} km from you</p>
@@ -160,11 +143,11 @@ export default function ProviderDetail() {
                   ))}
                 </div>
               )}
-              <button onClick={book} className="btn-clay w-full py-3.5 text-base mb-3">Book {provider.name.split(' ')[0]}</button>
+              <button onClick={book} className="hidden lg:flex btn-clay w-full py-3.5 text-base mb-3">Book now</button>
               <button onClick={() => navigate('/app', { state: { initialMessage: `Tell me more about ${provider.name}` } })} className="btn-ghost w-full py-3 text-sm">
                 <Sparkles size={15} className="text-clay" /> Ask the assistant
               </button>
-              <p className="text-ink-faint text-xs text-center mt-3">Free to book · Pay after the job</p>
+              <p className="text-ink-faint text-xs text-center mt-3">Demo booking · no payment is taken</p>
             </div>
           </div>
         </div>
@@ -174,9 +157,9 @@ export default function ProviderDetail() {
       <div className="lg:hidden fixed bottom-16 inset-x-0 z-30 bg-canvas/95 backdrop-blur-lg border-t border-line px-4 py-3 flex items-center gap-3">
         <div>
           <p className="text-ink-faint text-[11px] leading-none">from</p>
-          <p className="font-display text-xl font-semibold text-ink">£{provider.price_from}</p>
+          <p className="font-display text-xl font-semibold text-ink">£{provider.price_from}/h</p>
         </div>
-        <button onClick={book} className="btn-clay flex-1 py-3 text-sm">Book {provider.name.split(' ')[0]}</button>
+        <button onClick={book} className="btn-clay flex-1 py-3 text-sm">Book now</button>
       </div>
 
       {showBooking && (

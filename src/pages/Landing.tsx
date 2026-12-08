@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
-  ArrowRight, Search, Star, BadgeCheck, ShieldCheck, Languages,
-  Sparkles, MapPin, Store, Heart, Clock,
+  ArrowRight, Search, Star, CheckCircle2, Sparkles, MapPin, CalendarCheck, Clock, Wrench, Database, ShieldCheck,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { CATEGORIES } from '../lib/categories';
@@ -52,7 +51,7 @@ export default function Landing() {
         <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-12 items-center">
           <div>
             <span className="chip bg-agave-tint text-agave-dark mb-5">
-              <MapPin size={13} /> Trusted local pros in Liverpool
+              <MapPin size={13} /> Local pros in Liverpool · portfolio demo
             </span>
             <h1 className="font-display text-[2.8rem] leading-[1.02] sm:text-6xl font-semibold text-ink tracking-[-0.02em]">
               Good hands,
@@ -60,7 +59,7 @@ export default function Landing() {
               <span className="text-clay">close to home.</span>
             </h1>
             <p className="text-ink-soft text-lg mt-5 max-w-md leading-relaxed">
-              Manos is your neighbourhood marketplace for plumbers, electricians and cleaners you can actually trust. Describe the job — book a vetted pro in minutes.
+              Describe the job in plain words. An AI concierge searches local plumbers, electricians and cleaners, compares them, and books the one you pick.
             </p>
 
             {/* Search */}
@@ -73,7 +72,7 @@ export default function Landing() {
                   placeholder="What do you need done?"
                   className="flex-1 bg-transparent text-ink placeholder:text-ink-faint text-[15px] py-2 focus:outline-none min-w-0"
                 />
-                <button type="submit" className="btn-clay px-5 py-2.5 text-sm flex-shrink-0">
+                <button aria-label="Find a pro" type="submit" className="btn-clay px-5 py-2.5 text-sm flex-shrink-0">
                   <span className="hidden sm:inline">Find a pro</span>
                   <ArrowRight size={16} className="sm:hidden" />
                   <ArrowRight size={16} className="hidden sm:inline" />
@@ -96,21 +95,9 @@ export default function Landing() {
               </div>
             </form>
 
-            {/* Trust row */}
-            <div className="flex items-center gap-5 mt-8 text-sm">
-              <div className="flex -space-x-2.5">
-                {['a', 'b', 'c', 'd'].map((s) => (
-                  <img key={s} src={`https://i.pravatar.cc/80?u=manos-${s}`} className="w-8 h-8 rounded-full ring-2 ring-canvas object-cover" alt="" />
-                ))}
-              </div>
-              <div>
-                <div className="flex items-center gap-1 text-ink font-semibold">
-                  <Star size={14} className="text-marigold fill-marigold" /> 4.8
-                  <span className="text-ink-faint font-normal">· 2,400+ jobs done</span>
-                </div>
-                <p className="text-ink-faint text-xs">Every pro is ID-checked & reviewed</p>
-              </div>
-            </div>
+            <p className="mt-8 text-ink-faint text-xs max-w-md leading-relaxed">
+              Demo project: the 40 providers are fictional and no payments are taken. Try it without signing up.
+            </p>
           </div>
 
           {/* Hero visual — product-forward, no stock */}
@@ -122,15 +109,15 @@ export default function Landing() {
               </div>
               <div className="space-y-2.5">
                 {[
-                  { n: 'Bold Street Plumbing', c: 'Plumber', r: 4.9, km: 0.8, p: 45, u: 'bold', em: true },
-                  { n: 'City Centre Sparks', c: 'Electrician', r: 4.6, km: 1.2, p: 48, u: 'sparks', em: false },
-                  { n: 'City Shine Cleaning', c: 'Cleaner', r: 4.7, km: 1.5, p: 38, u: 'shine', em: false },
+                  { n: 'Mersey Flow Plumbing', r: 4.8, km: 3.1, p: 55, u: 'https://images.unsplash.com/photo-1676210134188-4c05dd172f89?w=160&h=160&fit=crop&crop=faces,center&auto=format&q=75', em: true },
+                  { n: 'Bright Spark Liverpool', r: 4.9, km: 0.9, p: 60, u: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=160&h=160&fit=crop&crop=faces,center&auto=format&q=75', em: false },
+                  { n: 'Toxteth Tidy Team', r: 4.5, km: 2.0, p: 28, u: 'https://images.unsplash.com/photo-1686178827149-6d55c72d81df?w=160&h=160&fit=crop&crop=faces,center&auto=format&q=75', em: false },
                 ].map((m) => (
                   <div key={m.u} className="flex items-center gap-3 bg-canvas/70 border border-line rounded-2xl p-3">
-                    <img src={`https://i.pravatar.cc/120?u=${m.u}`} className="w-11 h-11 rounded-xl object-cover" alt="" />
+                    <img src={m.u} className="w-11 h-11 rounded-xl object-cover" alt="" />
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1 text-ink font-semibold text-sm">
-                        {m.n} <BadgeCheck size={13} className="text-agave" />
+                        {m.n}
                       </div>
                       <div className="flex items-center gap-2 text-xs text-ink-soft">
                         <span className="flex items-center gap-0.5"><Star size={11} className="text-marigold fill-marigold" />{m.r}</span>
@@ -149,41 +136,13 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Two journeys ── */}
-      <section className="max-w-6xl mx-auto px-5 py-10">
-        <div className="grid md:grid-cols-2 gap-5">
-          <button
-            onClick={() => navigate('/browse')}
-            className="group relative overflow-hidden text-left rounded-[2rem] border border-line bg-gradient-to-br from-clay-tint to-surface p-7 hover:shadow-lift hover:-translate-y-0.5 transition-all"
-          >
-            <span className="w-12 h-12 rounded-2xl bg-clay text-white grid place-items-center shadow-clay mb-4"><Search size={22} /></span>
-            <h3 className="font-display text-2xl font-semibold text-ink">I need a service</h3>
-            <p className="text-ink-soft text-sm mt-1.5 max-w-xs leading-relaxed">Browse nearby pros, compare prices and reviews, and book in a few taps.</p>
-            <span className="inline-flex items-center gap-1.5 text-clay-dark font-semibold text-sm mt-4 group-hover:gap-2.5 transition-all">
-              Explore services <ArrowRight size={16} />
-            </span>
-          </button>
-
-          <button
-            onClick={() => navigate(user ? '/settings' : '/login')}
-            className="group relative overflow-hidden text-left rounded-[2rem] border border-line bg-gradient-to-br from-agave-tint to-surface p-7 hover:shadow-lift hover:-translate-y-0.5 transition-all"
-          >
-            <span className="w-12 h-12 rounded-2xl bg-agave text-white grid place-items-center shadow-agave mb-4"><Store size={22} /></span>
-            <h3 className="font-display text-2xl font-semibold text-ink">I offer services</h3>
-            <p className="text-ink-soft text-sm mt-1.5 max-w-xs leading-relaxed">List your trade, set your hours, and get bookings from customers and the AI assistant.</p>
-            <span className="inline-flex items-center gap-1.5 text-agave-dark font-semibold text-sm mt-4 group-hover:gap-2.5 transition-all">
-              Start earning <ArrowRight size={16} />
-            </span>
-          </button>
-        </div>
-      </section>
 
       {/* ── Categories ── */}
       <section className="max-w-6xl mx-auto px-5 py-10">
         <div className="flex items-end justify-between mb-5">
           <div>
             <h2 className="font-display text-3xl font-semibold text-ink">Popular near you</h2>
-            <p className="text-ink-soft text-sm mt-1">Hand-picked trades, ready when you are.</p>
+            <p className="text-ink-soft text-sm mt-1">Three trades, 40 demo providers across Liverpool.</p>
           </div>
           <Link to="/browse" className="hidden sm:inline-flex items-center gap-1.5 text-clay-dark font-semibold text-sm hover:gap-2.5 transition-all">
             See all <ArrowRight size={15} />
@@ -219,16 +178,17 @@ export default function Landing() {
               Skip the search. Just ask.
             </h2>
             <p className="text-ink-soft mt-3 leading-relaxed max-w-md">
-              Describe the problem in your own words. Manos finds the right pros, compares them side by side, and books the appointment — you stay in control the whole way.
+              Describe the problem in your own words. The assistant searches the demo listings, explains its picks, and books only after you confirm.
             </p>
             <ul className="mt-5 space-y-2.5">
               {[
-                'Finds & ranks vetted pros nearby',
-                'Compares price, distance & reviews for you',
-                'Books, reschedules and translates chats',
+                'Finds and ranks pros by fit, distance and rating',
+                'Remembers the cards on screen: "book the second one" just works',
+                'Books, checks status and cancels, always asking you first',
+                'Replies in your language',
               ].map((f) => (
                 <li key={f} className="flex items-center gap-2.5 text-sm text-ink">
-                  <BadgeCheck size={17} className="text-agave flex-shrink-0" /> {f}
+                  <CheckCircle2 size={17} className="text-agave flex-shrink-0" /> {f}
                 </li>
               ))}
             </ul>
@@ -241,19 +201,19 @@ export default function Landing() {
           <div className="card rounded-3xl p-5 shadow-lift">
             <div className="flex justify-end mb-3">
               <p className="bg-clay text-white text-sm rounded-2xl rounded-br-md px-4 py-2.5 max-w-[85%] leading-relaxed">
-                My boiler stopped working and I have kids at home 😟
+                My kitchen sink is leaking, can someone come today?
               </p>
             </div>
             <div className="flex justify-start mb-3">
               <p className="bg-sand text-ink text-sm rounded-2xl rounded-bl-md px-4 py-2.5 max-w-[90%] leading-relaxed border border-line">
-                On it. Here are 2 emergency plumbers who can come today — both under £50 and speak your language.
+                Here are 3 plumbers nearby. #1 Mersey Flow Plumbing offers same-day emergency call-outs from £55.
               </p>
             </div>
             <div className="flex items-center gap-3 bg-canvas/70 border border-line rounded-2xl p-3">
-              <img src="https://i.pravatar.cc/120?u=bold" className="w-11 h-11 rounded-xl object-cover" alt="" />
+              <img src="https://images.unsplash.com/photo-1676210134188-4c05dd172f89?w=160&h=160&fit=crop&crop=faces,center&auto=format&q=75" className="w-11 h-11 rounded-xl object-cover" alt="" />
               <div className="flex-1">
-                <div className="flex items-center gap-1 text-ink font-semibold text-sm">Bold Street Plumbing <BadgeCheck size={13} className="text-agave" /></div>
-                <div className="text-xs text-ink-soft flex items-center gap-1"><Star size={11} className="text-marigold fill-marigold" /> 4.9 · 0.8 km · from £45</div>
+                <div className="flex items-center gap-1 text-ink font-semibold text-sm">Mersey Flow Plumbing</div>
+                <div className="text-xs text-ink-soft flex items-center gap-1"><Star size={11} className="text-marigold fill-marigold" /> 4.8 · 3.1 km · from £55</div>
               </div>
               <span className="chip bg-coral-tint text-coral text-[10px] px-2 py-1"><Clock size={10} /> Today</span>
             </div>
@@ -266,9 +226,9 @@ export default function Landing() {
         <h2 className="font-display text-3xl font-semibold text-ink text-center mb-8">Booking a pro, the easy way</h2>
         <div className="grid sm:grid-cols-3 gap-5">
           {[
-            { n: '1', icon: Search, t: 'Tell us the job', d: 'Search or just describe it. Add your address so we find who’s truly nearby.' },
-            { n: '2', icon: Star, t: 'Compare with confidence', d: 'Real reviews, clear prices and distance — no guesswork, no cold calls.' },
-            { n: '3', icon: Heart, t: 'Book & relax', d: 'Confirm a time, chat with your pro, and pay securely when the job’s done.' },
+            { n: '1', icon: Search, t: 'Describe the job', d: 'Type it to the assistant, or browse and filter by trade, price, distance and 24h cover.' },
+            { n: '2', icon: Star, t: 'Compare', d: 'Ranked cards with price, rating and distance, plus a map of where each pro is.' },
+            { n: '3', icon: CalendarCheck, t: 'Book and track', d: 'Pick a time and address, then follow the job from pending to completed.' },
           ].map((s) => {
             const Icon = s.icon;
             return (
@@ -289,9 +249,9 @@ export default function Landing() {
       <section className="max-w-6xl mx-auto px-5 py-10">
         <div className="grid sm:grid-cols-3 gap-4">
           {[
-            { icon: ShieldCheck, t: 'ID-checked pros', d: 'Every provider is verified before they can take a booking.' },
-            { icon: BadgeCheck, t: 'Secure payments', d: 'Pay through Manos — protected until the work is done.' },
-            { icon: Languages, t: 'Talk in any language', d: 'Built-in translation so nothing gets lost between you and your pro.' },
+            { icon: Wrench, t: 'Tool-calling AI agent', d: 'The model can only search, book and cancel through validated server tools. It cannot invent providers.' },
+            { icon: Database, t: 'One-file database', d: 'SQLite on a small Node server. Each visitor gets a private guest account.' },
+            { icon: ShieldCheck, t: 'Guard rails', d: 'Confirm-before-booking, per-user rate limits and checks so users only see their own data.' },
           ].map((v) => {
             const Icon = v.icon;
             return (
@@ -307,32 +267,16 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* ── Provider CTA ── */}
-      <section className="max-w-6xl mx-auto px-5 py-12">
-        <div className="relative overflow-hidden rounded-[2.25rem] bg-agave text-white p-8 md:p-14">
-          <div className="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-white/10 blur-2xl" />
-          <div className="relative max-w-lg">
-            <span className="chip bg-white/15 text-white mb-4"><Store size={13} /> For providers</span>
-            <h2 className="font-display text-3xl md:text-4xl font-semibold leading-tight">Grow your trade with Manos.</h2>
-            <p className="text-white/85 mt-3 leading-relaxed">
-              Reach neighbours looking for exactly what you do. Set your own prices and hours, get booked automatically by the assistant, and build a reputation that pays.
-            </p>
-            <Link to={user ? '/settings' : '/login'} className="btn-ghost mt-6 px-6 py-3 text-sm bg-white text-agave-dark border-transparent hover:bg-white/90">
-              List your business — it’s free <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* ── Footer ── */}
       <footer className="border-t border-line mt-6">
         <div className="max-w-6xl mx-auto px-5 py-10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <Logo size={26} />
-          <p className="text-ink-faint text-sm">Good hands, close to home. · Made with care in Liverpool.</p>
+          <p className="text-ink-faint text-sm">Portfolio demo · Photos from Unsplash · Maps © OpenStreetMap</p>
           <div className="flex items-center gap-4 text-sm text-ink-soft">
             <Link to="/browse" className="hover:text-ink transition-colors">Explore</Link>
             <Link to="/app" className="hover:text-ink transition-colors">Assistant</Link>
-            <Link to="/login" className="hover:text-ink transition-colors">Sign in</Link>
+            {!user && <Link to="/login" className="hover:text-ink transition-colors">Sign in</Link>}
           </div>
         </div>
       </footer>

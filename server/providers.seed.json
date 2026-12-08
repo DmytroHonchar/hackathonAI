@@ -1,0 +1,653 @@
+[
+ {
+  "name": "Mersey Flow Plumbing",
+  "category": "plumber",
+  "description": "Emergency leak repair, burst pipes, radiators and boiler pressure issues. Same-day callouts across south Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1676210134188-4c05dd172f89?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.385,
+  "lng": -2.965,
+  "price_from": 55.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.8,
+  "review_count": 143,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Aintree Pipe Specialists",
+  "category": "plumber",
+  "description": "Blocked drains, CCTV drain surveys and unblocking specialists serving north Liverpool and Bootle.",
+  "photo_url": "https://images.unsplash.com/photo-1749532125405-70950966b0e5?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.441,
+  "lng": -2.96,
+  "price_from": 45.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.5,
+  "review_count": 87,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Kowalski Plumbing & Heating",
+  "category": "plumber",
+  "description": "Boiler installations, system flushes and full central heating installations. Accredited Gas Safe engineer.",
+  "photo_url": "https://images.unsplash.com/photo-1676210134050-6f12c6898395?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.402,
+  "lng": -2.971,
+  "price_from": 65.0,
+  "languages": [
+   "English",
+   "Polish"
+  ],
+  "rating": 4.9,
+  "review_count": 210,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Delta Leak Solutions",
+  "category": "plumber",
+  "description": "Washing machine, dishwasher and appliance installation plus kitchen plumbing for new-fit kitchens.",
+  "photo_url": "https://images.unsplash.com/photo-1542013936693-884638332954?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.395,
+  "lng": -2.954,
+  "price_from": 40.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.2,
+  "review_count": 62,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Toxteth Tap & Drain",
+  "category": "plumber",
+  "description": "Bathroom renovations, tap replacement, toilet installation and shower tray fitting across Toxteth and Dingle.",
+  "photo_url": "https://images.unsplash.com/photo-1676210134190-3f2c0d5cf58d?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.382,
+  "lng": -2.976,
+  "price_from": 35.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.0,
+  "review_count": 34,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Anfield Plumbing Co",
+  "category": "plumber",
+  "description": "Fast response to burst pipes and emergency water shutoffs. Serving Anfield, Everton and Kirkdale 24/7.",
+  "photo_url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.438,
+  "lng": -2.96,
+  "price_from": 60.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.7,
+  "review_count": 119,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Wavertree Heating Solutions",
+  "category": "plumber",
+  "description": "Central heating power flushes, radiator bleeding, TRV replacement and annual boiler servicing.",
+  "photo_url": "https://images.unsplash.com/photo-1620653713380-7a34b773fef8?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.399,
+  "lng": -2.931,
+  "price_from": 50.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.3,
+  "review_count": 55,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Shevchenko Home Plumbing",
+  "category": "plumber",
+  "description": "Hot-water cylinder upgrades, immersion heaters and unvented system repairs. Fluent Ukrainian and English speaker.",
+  "photo_url": "https://images.unsplash.com/photo-1676210133055-eab6ef033ce3?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.41,
+  "lng": -2.952,
+  "price_from": 58.0,
+  "languages": [
+   "English",
+   "Ukrainian"
+  ],
+  "rating": 4.6,
+  "review_count": 98,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Aigburth Waterworks",
+  "category": "plumber",
+  "description": "New bathroom installations, wet room conversions and luxury shower enclosures in south Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1676210134188-4c05dd172f89?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.371,
+  "lng": -2.955,
+  "price_from": 70.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.9,
+  "review_count": 76,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Bold Street Plumbing",
+  "category": "plumber",
+  "description": "City-centre specialist for flats and apartments — overflow pipes, isolation valves and leaking radiators.",
+  "photo_url": "https://images.unsplash.com/photo-1749532125405-70950966b0e5?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.399,
+  "lng": -2.977,
+  "price_from": 45.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.4,
+  "review_count": 49,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Liverpool Leak Busters",
+  "category": "plumber",
+  "description": "Trace and repair hidden leaks using thermal imaging. Specialists in insurance-claim leak detection.",
+  "photo_url": "https://images.unsplash.com/photo-1676210134050-6f12c6898395?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.407,
+  "lng": -2.988,
+  "price_from": 75.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.7,
+  "review_count": 88,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Everton Park Plumbing",
+  "category": "plumber",
+  "description": "Pipe relining, sewer repair and outside tap installation for residential properties in north Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1542013936693-884638332954?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.428,
+  "lng": -2.97,
+  "price_from": 50.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 3.9,
+  "review_count": 22,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Garcia Plumbing Services",
+  "category": "plumber",
+  "description": "Kitchen and bathroom plumbing fitting service. Habla español — serving the Spanish community across Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1676210134190-3f2c0d5cf58d?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.388,
+  "lng": -2.981,
+  "price_from": 42.0,
+  "languages": [
+   "English",
+   "Spanish"
+  ],
+  "rating": 4.5,
+  "review_count": 67,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Merseyside Boiler Pros",
+  "category": "plumber",
+  "description": "Boiler breakdowns, no-hot-water callouts and pressure loss diagnosis. Worcester Bosch and Ideal accredited.",
+  "photo_url": "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.416,
+  "lng": -2.945,
+  "price_from": 80.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.8,
+  "review_count": 154,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Kovalenko Pipe & Heat",
+  "category": "plumber",
+  "description": "Underfloor heating installation and repair, thermal paste application and manifold servicing. Ukrainian and English.",
+  "photo_url": "https://images.unsplash.com/photo-1620653713380-7a34b773fef8?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.393,
+  "lng": -2.963,
+  "price_from": 68.0,
+  "languages": [
+   "English",
+   "Ukrainian"
+  ],
+  "rating": 4.6,
+  "review_count": 41,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Bright Spark Liverpool",
+  "category": "electrician",
+  "description": "Full rewires, consumer unit upgrades and EICR landlord safety certificates. NICEIC approved contractor.",
+  "photo_url": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.405,
+  "lng": -2.98,
+  "price_from": 60.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.9,
+  "review_count": 188,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Mersey Electrics",
+  "category": "electrician",
+  "description": "EV charger installation for home and business, load calculations and DNO applications. Tesla-certified installer.",
+  "photo_url": "https://images.unsplash.com/photo-1660330589693-99889d60181e?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.398,
+  "lng": -2.955,
+  "price_from": 75.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.7,
+  "review_count": 102,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Kowalski Electrical",
+  "category": "electrician",
+  "description": "Commercial and domestic rewiring, fuse board replacement and fault finding. Polish and English spoken.",
+  "photo_url": "https://images.unsplash.com/photo-1758101755915-462eddc23f57?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.409,
+  "lng": -2.964,
+  "price_from": 55.0,
+  "languages": [
+   "English",
+   "Polish"
+  ],
+  "rating": 4.8,
+  "review_count": 134,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Anfield Power Services",
+  "category": "electrician",
+  "description": "Emergency power failures, tripping breakers and complete loss of supply. Available for same-day callouts.",
+  "photo_url": "https://images.unsplash.com/photo-1646640381839-02748ae8ddf0?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.44,
+  "lng": -2.958,
+  "price_from": 65.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.5,
+  "review_count": 73,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Toxteth Electrical Co",
+  "category": "electrician",
+  "description": "Outdoor lighting, security camera wiring and garden socket installation for homes across south Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1682345262055-8f95f3c513ea?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.384,
+  "lng": -2.973,
+  "price_from": 45.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.1,
+  "review_count": 28,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Wavertree Wiring Solutions",
+  "category": "electrician",
+  "description": "Smart home wiring, Hive and Nest thermostat installation, multi-room audio cabling.",
+  "photo_url": "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.401,
+  "lng": -2.935,
+  "price_from": 55.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.3,
+  "review_count": 51,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Shevchenko Electric",
+  "category": "electrician",
+  "description": "Rewiring older properties, loft conversions and extension electrics. Ukrainian-English bilingual service.",
+  "photo_url": "https://images.unsplash.com/photo-1635335874521-7987db781153?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.413,
+  "lng": -2.95,
+  "price_from": 58.0,
+  "languages": [
+   "English",
+   "Ukrainian"
+  ],
+  "rating": 4.6,
+  "review_count": 89,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Aigburth Electrical Services",
+  "category": "electrician",
+  "description": "New build wiring, kitchen and bathroom circuits, underfloor heating controls for south-Liverpool properties.",
+  "photo_url": "https://images.unsplash.com/photo-1621905251189-08b45d6a269e?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.372,
+  "lng": -2.958,
+  "price_from": 50.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.4,
+  "review_count": 47,
+  "emergency": false,
+  "available": false
+ },
+ {
+  "name": "Bootle Electrical Ltd",
+  "category": "electrician",
+  "description": "Industrial and commercial switchgear, 3-phase supply and PAT testing for Bootle-area businesses.",
+  "photo_url": "https://images.unsplash.com/photo-1660330589693-99889d60181e?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.445,
+  "lng": -3.001,
+  "price_from": 70.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.2,
+  "review_count": 33,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "City Centre Sparks",
+  "category": "electrician",
+  "description": "Apartment and flat specialist — socket additions, lighting circuits and landlord EICR reports in the city centre.",
+  "photo_url": "https://images.unsplash.com/photo-1758101755915-462eddc23f57?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.403,
+  "lng": -2.984,
+  "price_from": 48.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.6,
+  "review_count": 115,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Rodriguez Electrical",
+  "category": "electrician",
+  "description": "Domestic installations, consumer unit upgrades and fault diagnosis. Hablamos español — Spanish community specialist.",
+  "photo_url": "https://images.unsplash.com/photo-1646640381839-02748ae8ddf0?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.39,
+  "lng": -2.978,
+  "price_from": 52.0,
+  "languages": [
+   "English",
+   "Spanish"
+  ],
+  "rating": 4.5,
+  "review_count": 62,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Mersey Safety Electrical",
+  "category": "electrician",
+  "description": "Fire alarm installation, emergency lighting testing and smoke detector circuits for rental properties.",
+  "photo_url": "https://images.unsplash.com/photo-1682345262055-8f95f3c513ea?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.42,
+  "lng": -2.96,
+  "price_from": 60.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.7,
+  "review_count": 79,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Everton Heights Electrical",
+  "category": "electrician",
+  "description": "Rewiring, shower circuit installation and electric hob connections for period terraces in Everton and Kirkdale.",
+  "photo_url": "https://images.unsplash.com/photo-1544724569-5f546fd6f2b5?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.431,
+  "lng": -2.966,
+  "price_from": 55.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 3.8,
+  "review_count": 9,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Mersey Sparkle Cleaning",
+  "category": "cleaner",
+  "description": "End-of-tenancy deep cleans including oven, fridge and carpet steam cleaning. Guaranteed deposit-back service.",
+  "photo_url": "https://images.unsplash.com/photo-1758273238415-01ec03d9ef27?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.406,
+  "lng": -2.982,
+  "price_from": 35.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.8,
+  "review_count": 167,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Toxteth Tidy Team",
+  "category": "cleaner",
+  "description": "Regular weekly and fortnightly domestic cleaning for houses and flats across Toxteth, Dingle and Wavertree.",
+  "photo_url": "https://images.unsplash.com/photo-1686178827149-6d55c72d81df?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.387,
+  "lng": -2.969,
+  "price_from": 28.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.5,
+  "review_count": 93,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Kovalchuk Home Services",
+  "category": "cleaner",
+  "description": "Deep cleans, spring cleans and one-off heavy-duty cleaning. Ukrainian and English speaking team.",
+  "photo_url": "https://images.unsplash.com/photo-1740657254989-42fe9c3b8cce?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.412,
+  "lng": -2.955,
+  "price_from": 30.0,
+  "languages": [
+   "English",
+   "Ukrainian"
+  ],
+  "rating": 4.7,
+  "review_count": 121,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Aigburth Oven Specialists",
+  "category": "cleaner",
+  "description": "Professional oven, hob and extractor fan cleaning using bio-degradable products. Specialist oven cleaning only.",
+  "photo_url": "https://images.unsplash.com/photo-1646980241033-cd7abda2ee88?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.373,
+  "lng": -2.956,
+  "price_from": 45.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.9,
+  "review_count": 58,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Bootle Blitz Cleaning",
+  "category": "cleaner",
+  "description": "Commercial office cleaning, post-construction site cleans and builders-clean services for Bootle businesses.",
+  "photo_url": "https://images.unsplash.com/photo-1585421514284-efb74c2b69ba?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.446,
+  "lng": -2.999,
+  "price_from": 40.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.2,
+  "review_count": 37,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Anfield Fresh Cleans",
+  "category": "cleaner",
+  "description": "Student accommodation and HMO cleaning, end-of-term cleans and move-out deep cleans with reference letters.",
+  "photo_url": "https://images.unsplash.com/photo-1713110824336-f78c320dcf8e?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.436,
+  "lng": -2.962,
+  "price_from": 32.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.4,
+  "review_count": 74,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "City Shine Cleaning",
+  "category": "cleaner",
+  "description": "City-centre apartment cleaning, Airbnb turnaround cleans and same-day bookings for short-term lets.",
+  "photo_url": "https://images.unsplash.com/photo-1647381518264-97ff1835026f?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.4,
+  "lng": -2.986,
+  "price_from": 38.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.6,
+  "review_count": 108,
+  "emergency": true,
+  "available": true
+ },
+ {
+  "name": "Gonzalez Limpiezas",
+  "category": "cleaner",
+  "description": "Domestic and commercial cleaning with a Spanish-speaking team. Especialistas en limpieza profunda en Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1628177142898-93e36e4e3a50?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.392,
+  "lng": -2.98,
+  "price_from": 30.0,
+  "languages": [
+   "English",
+   "Spanish"
+  ],
+  "rating": 4.3,
+  "review_count": 45,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Wavertree Eco Clean",
+  "category": "cleaner",
+  "description": "Eco-friendly cleaning using only non-toxic, allergy-safe products. Ideal for families with young children and pets.",
+  "photo_url": "https://images.unsplash.com/photo-1758273238415-01ec03d9ef27?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.4,
+  "lng": -2.93,
+  "price_from": 32.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.7,
+  "review_count": 82,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Tkachenko Cleaning Services",
+  "category": "cleaner",
+  "description": "After-builders clean, renovation dust removal and new-home cleaning. Ukrainian-English team based in Wavertree.",
+  "photo_url": "https://images.unsplash.com/photo-1686178827149-6d55c72d81df?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.402,
+  "lng": -2.94,
+  "price_from": 50.0,
+  "languages": [
+   "English",
+   "Ukrainian"
+  ],
+  "rating": 4.5,
+  "review_count": 53,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Everton Deep Clean Co",
+  "category": "cleaner",
+  "description": "Mould treatment, damp cleaning and bathroom re-grouting clean-up for terraces and period homes in north Liverpool.",
+  "photo_url": "https://images.unsplash.com/photo-1740657254989-42fe9c3b8cce?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.429,
+  "lng": -2.968,
+  "price_from": 55.0,
+  "languages": [
+   "English"
+  ],
+  "rating": 4.0,
+  "review_count": 19,
+  "emergency": false,
+  "available": true
+ },
+ {
+  "name": "Renew Restoration Cleaning",
+  "category": "cleaner",
+  "description": "Carpet cleaning, upholstery steam cleaning and mattress sanitisation using professional-grade extraction equipment.",
+  "photo_url": "https://images.unsplash.com/photo-1646980241033-cd7abda2ee88?w=320&h=320&fit=crop&crop=faces,center&auto=format&q=75",
+  "lat": 53.396,
+  "lng": -2.962,
+  "price_from": 60.0,
+  "languages": [
+   "English",
+   "Polish"
+  ],
+  "rating": 4.6,
+  "review_count": 66,
+  "emergency": false,
+  "available": true
+ }
+]

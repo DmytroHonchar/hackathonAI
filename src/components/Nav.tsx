@@ -1,8 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Sparkles, CalendarCheck, LogOut, LogIn, Store, User } from 'lucide-react';
+import { Search, Sparkles, CalendarCheck, LogOut, LogIn, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { useProviderContext } from '../context/ProviderContext';
-import { supabase } from '../lib/supabase';
 import Logo from './Logo';
 
 const NAV_LINKS = [
@@ -16,8 +14,7 @@ function isActive(pathname: string, to: string) {
 }
 
 export default function Nav() {
-  const { user } = useAuth();
-  const { listing } = useProviderContext();
+  const { user, logout } = useAuth();
   const location = useLocation();
   const path = location.pathname;
 
@@ -54,17 +51,6 @@ export default function Nav() {
             {user ? (
               <>
                 <Link
-                  to={listing ? '/provider' : '/settings'}
-                  className={`hidden sm:flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold transition-all border ${
-                    isActive(path, '/provider')
-                      ? 'bg-agave text-white border-agave'
-                      : 'bg-agave-tint text-agave-dark border-transparent hover:border-agave/30'
-                  }`}
-                >
-                  <Store size={15} />
-                  {listing ? 'My business' : 'Sell services'}
-                </Link>
-                <Link
                   to="/settings"
                   className={`w-10 h-10 rounded-full grid place-items-center transition-all ${
                     isActive(path, '/settings') ? 'bg-ink text-canvas' : 'bg-surface border border-line text-ink-soft hover:text-ink'
@@ -74,7 +60,7 @@ export default function Nav() {
                   <User size={17} />
                 </Link>
                 <button
-                  onClick={() => supabase.auth.signOut()}
+                  onClick={logout}
                   className="hidden lg:grid w-10 h-10 rounded-full place-items-center bg-surface border border-line text-ink-faint hover:text-coral transition-all"
                   aria-label="Log out"
                 >
@@ -83,10 +69,10 @@ export default function Nav() {
               </>
             ) : (
               <>
-                <Link to="/login" className="hidden sm:inline-flex items-center gap-2 text-ink-soft hover:text-ink text-sm font-semibold px-3 py-2 transition-colors">
+                <Link state={location.state} to="/login" className="hidden sm:inline-flex items-center gap-2 text-ink-soft hover:text-ink text-sm font-semibold px-3 py-2 transition-colors">
                   <LogIn size={16} /> Sign in
                 </Link>
-                <Link to="/login" className="btn-clay px-4 py-2 text-sm">
+                <Link state={location.state} to="/login" className="btn-clay px-4 py-2 text-sm">
                   Get started
                 </Link>
               </>

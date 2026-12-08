@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../lib/supabase';
+import { api } from '../lib/api';
 import { useAuth } from '../context/AuthContext';
 import type { Booking, Provider } from '../lib/types';
 import { Calendar, MapPin, ChevronRight, CalendarCheck, Sparkles } from 'lucide-react';
-import { categoryMeta } from '../lib/categories';
+import { categoryMeta, providerPhoto } from '../lib/categories';
 
 type FullBooking = Booking & { provider: Provider };
 type BookingStatus = Booking['status'];
@@ -29,21 +29,21 @@ export default function Bookings() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [bookings, setBookings] = useState<FullBooking[]>([]);
+  const [attempt, setAttempt] = useState(0);
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'active' | 'past'>('active');
 
   useEffect(() => {
     if (authLoading) return;
     if (!user) { navigate('/login'); return; }
-    supabase
-      .from('bookings')
-      .select('*, provider:providers(id, name, category, photo_url, price_from, rating, review_count, emergency, available, lat, lng, city, languages, description, created_at)')
-      .order('created_at', { ascending: false })
-      .then(({ data }) => {
-        setBookings((data as FullBooking[]) ?? []);
-        setLoading(false);
-      });
-  }, [user, authLoading, navigate]);
+    setLoading(true);
+    setError(false);
+    api<FullBooking[]>('/bookings')
+      .then(setBookings)
+      .catch(() => setError(true))
+      .finally(() => setLoading(false));
+  }, [user, authLoading, navigate, attempt]);
 
   if (loading) {
     return (
@@ -61,9 +61,9 @@ export default function Bookings() {
     <div className="min-h-screen">
       <div className="max-w-3xl mx-auto px-4 py-8">
         <h1 className="font-display text-3xl font-semibold text-ink mb-1">Your bookings</h1>
-        <p className="text-ink-soft text-sm mb-6">Track jobs and chat with your pros.</p>
+        <p className="text-ink-soft text-sm mb-6">Everything you've booked, from the assistant or Explore.</p>
 
-        {bookings.length === 0 ? (
+        {error ? <div role="alert">Could not load bookings. <button className="btn-ghost px-3" onClick={() => setAttempt(attempt + 1)}>Retry</button></div> : bookings.length === 0 ? (
           <div className="card rounded-4xl flex flex-col items-center justify-center py-16 px-6 text-center">
             <div className="w-16 h-16 rounded-3xl bg-clay-tint grid place-items-center mb-4"><CalendarCheck size={28} className="text-clay" /></div>
             <p className="font-display text-xl font-semibold text-ink mb-1">No bookings yet</p>
@@ -103,7 +103,7 @@ export default function Bookings() {
                       className="group card rounded-3xl p-4 flex gap-4 items-center hover:shadow-card hover:-translate-y-0.5 transition-all"
                     >
                       <img
-                        src={b.provider?.photo_url ?? `https://i.pravatar.cc/120?u=${b.provider_id}`}
+                        src={providerPhoto(b.provider ?? {})}
                         alt={b.provider?.name}
                         className="w-14 h-14 rounded-2xl object-cover bg-sand flex-shrink-0"
                       />

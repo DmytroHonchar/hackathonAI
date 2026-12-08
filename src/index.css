@@ -74,3 +74,6 @@
 .leaflet-popup-tip { background: #FFFFFF; }
 .leaflet-popup-content { margin: 10px 14px; }
 .leaflet-bar a { color: #241C15; }
+/* Soften the OpenStreetMap colours to suit the warm UI */
+.leaflet-tile-pane { filter: saturate(0.55) brightness(1.04); }
+.leaflet-control-attribution { font-size: 10px; background: rgba(255,255,255,0.8) !important; }

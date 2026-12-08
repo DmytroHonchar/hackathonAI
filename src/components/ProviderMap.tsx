@@ -44,49 +44,60 @@ interface ProviderMapProps {
   radiusKm?: number;
 }
 
-function FlyTo({ lat, lng }: { lat: number; lng: number }) {
+function PanTo({ lat, lng }: { lat: number; lng: number }) {
   const map = useMap();
   useEffect(() => {
-    map.flyTo([lat, lng], map.getZoom(), { duration: 0.8 });
+    const { clientWidth, clientHeight } = map.getContainer();
+    if (clientWidth && clientHeight) map.panTo([lat, lng]);
   }, [lat, lng, map]);
   return null;
 }
 
+/** Zooms the map so every result (and the user) is visible whenever the results change. */
+function FitToResults({ points }: { points: [number, number][] }) {
+  const map = useMap();
+  const key = points.map((p) => p.join(',')).join('|');
+  useEffect(() => {
+    if (!map.getContainer().clientWidth || points.length === 0) return;
+    if (points.length === 1) map.setView(points[0], 14);
+    else map.fitBounds(L.latLngBounds(points), { padding: [28, 28], maxZoom: 14 });
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return null;
+}
+
 export default function ProviderMap({ providers, userLocation, highlightedId, onMarkerClick, height = '300px', radiusKm }: ProviderMapProps) {
-  const stored = JSON.parse(localStorage.getItem('user_location') || 'null');
-  const resolvedLocation: [number, number] = userLocation
+
+  const centre: [number, number] = userLocation
     ? [userLocation.lat, userLocation.lng]
-    : stored?.lat && stored?.lng
-    ? [stored.lat, stored.lng]
     : providers.length > 0
     ? [providers[0].lat, providers[0].lng]
     : [53.4084, -2.9916];
 
-  const centre: [number, number] = resolvedLocation;
-
   const highlighted = providers.find((p) => p.id === highlightedId);
-  const radiusCentre: [number, number] = userLocation
-    ? [userLocation.lat, userLocation.lng]
-    : stored?.lat && stored?.lng
-    ? [stored.lat, stored.lng]
-    : resolvedLocation;
 
   return (
-    <div style={{ height }} className="rounded-3xl overflow-hidden border border-line shadow-soft">
+    <div style={{ height }} className="relative z-0 isolate rounded-3xl overflow-hidden border border-line shadow-soft">
       <MapContainer
         center={centre}
         zoom={12}
         style={{ height: '100%', width: '100%', background: '#F5EEE2' }}
-        attributionControl={false}
       >
+        {/* OpenStreetMap tiles: free, no API key. Their usage policy requires the attribution below. */}
         <TileLayer
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
-          attribution="&copy; OpenStreetMap &copy; CARTO"
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors'
+          maxZoom={19}
         />
-        {highlighted && <FlyTo lat={highlighted.lat} lng={highlighted.lng} />}
-        {radiusKm && radiusKm > 0 && (
+        <FitToResults
+          points={[
+            ...providers.map((p) => [p.lat, p.lng] as [number, number]),
+            ...(userLocation ? [[userLocation.lat, userLocation.lng] as [number, number]] : []),
+          ]}
+        />
+        {highlighted && <PanTo lat={highlighted.lat} lng={highlighted.lng} />}
+        {radiusKm != null && radiusKm > 0 && (
           <Circle
-            center={radiusCentre}
+            center={centre}
             radius={radiusKm * 1000}
             pathOptions={{ color: '#C0532B', fillColor: '#C0532B', fillOpacity: 0.06, weight: 1.5, dashArray: '6 4' }}
           />

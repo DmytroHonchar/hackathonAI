@@ -6,3 +6,12 @@ dist-ssr/
 *.log
 .DS_Store
 .claude/settings.local.json
+
+# Local secrets and the SQLite database file
+.env.*
+!.env.example
+data/
+
+# Private notes and local QA prompts (not part of the project)
+TODO.local.md
+CLAUDE_QA_PROMPT.txt

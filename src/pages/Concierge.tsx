@@ -1,13 +1,15 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Send, MapPin, ExternalLink, AlertCircle, SquarePen, MessageSquare, X, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { supabase } from '../lib/supabase';
-import { callDispatch } from '../lib/dispatch';
+import { readLocation } from '../lib/location';
+import { api } from '../lib/api';
+import { callDispatch, DispatchError } from '../lib/dispatch';
 import ProviderCard from '../components/ProviderCard';
 import ProviderMap from '../components/ProviderMap';
 import BookingStatusStepper from '../components/BookingStatusStepper';
-import type { ChatMessage, DispatchUiProviderItem, DispatchUiBooking, DispatchUiStatus } from '../lib/types';
+import BookingModal from '../components/BookingModal';
+import type { ChatMessage, DispatchUi, DispatchUiProviderItem, DispatchUiBooking, DispatchUiStatus, Provider } from '../lib/types';
 
 type BookingStatus = 'pending' | 'accepted' | 'on_the_way' | 'in_progress' | 'completed' | 'cancelled';
 
@@ -39,6 +41,34 @@ function TypingIndicator() {
   );
 }
 
+/** Minimal, safe rendering for the assistant's replies: **bold** and "- " bullet lines. */
+function RichText({ text }: { text: string }) {
+  const renderInline = (line: string, key: number) =>
+    line.split(/(\*\*[^*]+\*\*)/g).map((part, j) =>
+      part.startsWith('**') && part.endsWith('**') && part.length > 4
+        ? <strong key={`${key}-${j}`} className="font-semibold">{part.slice(2, -2)}</strong>
+        : <span key={`${key}-${j}`}>{part}</span>
+    );
+  return (
+    <div className="flex flex-col gap-1">
+      {text.split('\n').map((raw, i) => {
+        const line = raw.trimEnd();
+        if (!line.trim()) return <div key={i} className="h-1" />;
+        const bullet = line.match(/^\s*[-*•]\s+(.*)$/);
+        if (bullet) {
+          return (
+            <div key={i} className="flex gap-2 pl-1">
+              <span className="text-clay">•</span>
+              <span>{renderInline(bullet[1], i)}</span>
+            </div>
+          );
+        }
+        return <p key={i}>{renderInline(line, i)}</p>;
+      })}
+    </div>
+  );
+}
+
 function formatTime(date: Date) {
   return date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
 }
@@ -66,6 +96,7 @@ export default function Concierge() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [failedText, setFailedText] = useState<string | null>(null);
   const [historyLoaded, setHistoryLoaded] = useState(false);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | undefined>();
   const [mobileSidebar, setMobileSidebar] = useState(false);
@@ -75,131 +106,191 @@ export default function Concierge() {
   const [panelStatus, setPanelStatus] = useState<DispatchUiStatus | null>(null);
   const [highlightedProvider, setHighlightedProvider] = useState<string | null>(null);
   const [mobilePanel, setMobilePanel] = useState(false);
+  const [bookingProvider, setBookingProvider] = useState<DispatchUiProviderItem | null>(null);
+  const navigate = useNavigate();
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const sentInitial = useRef(false);
+  // Set when we create a session ourselves, so the session effect doesn't wipe the optimistic message.
+  const viewVersion = useRef(0);
+  const activeSession = useRef<string | null>(null);
+  const justCreatedSession = useRef<string | null>(null);
 
   useEffect(() => {
-    const stored = JSON.parse(localStorage.getItem('user_location') || 'null');
-    if (stored?.lat && stored?.lng) {
+    const stored = readLocation(user?.id);
+    if (stored) {
       setUserLocation({ lat: stored.lat, lng: stored.lng });
     } else {
-      navigator.geolocation.getCurrentPosition(
+      navigator.geolocation?.getCurrentPosition(
         (pos) => setUserLocation({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
         () => setUserLocation(undefined)
       );
     }
-  }, []);
+  }, [user?.id]);
 
   const loadSessions = useCallback(async (): Promise<ChatSession[]> => {
     if (!user) return [];
-    const { data } = await supabase
-      .from('chat_sessions')
-      .select('id, title, created_at, last_message_at')
-      .order('last_message_at', { ascending: false })
-      .limit(30);
-    const list = (data as ChatSession[]) ?? [];
+    const list = await api<ChatSession[]>('/chat/sessions').catch(() => [] as ChatSession[]);
     setSessions(list);
     return list;
   }, [user]);
 
   const loadSessionMessages = useCallback(async (sessionId: string) => {
+    const version = viewVersion.current;
     setHistoryLoaded(false);
     setMessages([]);
-    const { data } = await supabase
-      .from('conversations')
-      .select('role, content, created_at')
-      .eq('session_id', sessionId)
-      .order('created_at', { ascending: true });
+    type Row = { role: string; content: string; ui: DispatchUi | null; created_at: string };
+    const rows = await api<Row[]>(`/chat/sessions/${sessionId}/messages`).catch(() => [] as Row[]);
+    if (version !== viewVersion.current) return;
     setMessages(
-      (data ?? []).map((m) => ({
+      rows.map((m) => ({
         role: m.role as 'user' | 'assistant',
         content: m.content,
         ts: new Date(m.created_at),
       }))
     );
+    // Restore the results panel from what the assistant last showed in this conversation.
+    let providers: DispatchUiProviderItem[] = [];
+    let booking: DispatchUiBooking | null = null;
+    let status: DispatchUiStatus | null = null;
+    for (const row of rows) {
+      const ui = row.ui as DispatchUi | null;
+      if (ui?.providers) { providers = ui.providers; booking = null; status = null; }
+      if (ui?.booking) { booking = ui.booking; status = null; }
+      if (ui?.status) {
+        status = ui.status;
+        if (booking?.id === status.booking_id) booking = { ...booking, status: status.status };
+      }
+    }
+    setPanelProviders(providers);
+    setPanelBooking(booking);
+    setPanelStatus(status);
     setHistoryLoaded(true);
   }, []);
 
   useEffect(() => {
     if (!user) return;
+    let current = true;
+    const version = viewVersion.current;
     loadSessions().then((list) => {
+      if (!current || version !== viewVersion.current) return;
       if (initialMessage && !sentInitial.current) {
         setHistoryLoaded(true);
       } else if (list.length > 0) {
+        activeSession.current = list[0].id;
         setCurrentSessionId(list[0].id);
       } else {
         setHistoryLoaded(true);
       }
     });
+    return () => { current = false; };
   }, [user]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!currentSessionId) return;
-    loadSessionMessages(currentSessionId);
+    if (justCreatedSession.current === currentSessionId) {
+      justCreatedSession.current = null;
+      return;
+    }
     setPanelProviders([]);
     setPanelBooking(null);
     setPanelStatus(null);
     setHighlightedProvider(null);
+    setError('');
+    setFailedText(null);
+    loadSessionMessages(currentSessionId);
   }, [currentSessionId, loadSessionMessages]);
 
-  const sendMessage = useCallback(async (history: ChatMessage[], sessionId: string) => {
+  const sendMessage = useCallback(async (text: string, sessionId: string) => {
     if (!user) return;
+    const version = viewVersion.current;
     setLoading(true);
     setError('');
+    setFailedText(null);
     try {
-      const response = await callDispatch(history, userLocation, sessionId);
+      const response = await callDispatch(text, sessionId, userLocation);
+      if (viewVersion.current !== version) {
+        if (activeSession.current === sessionId) await loadSessionMessages(sessionId);
+        return;
+      }
       if (response.reply) {
         setMessages((prev) => [...prev, { role: 'assistant', content: response.reply, ts: new Date() }]);
       }
-      if (response.ui.providers?.length) {
+      if (response.ui.providers) {
         setPanelProviders(response.ui.providers);
+        setPanelStatus(null);
         setPanelBooking(null);
         setHighlightedProvider(null);
+        setMobilePanel(response.ui.providers.length > 0);
+      }
+      if (response.ui.booking) { setPanelStatus(null); setPanelBooking(response.ui.booking); setMobilePanel(true); }
+      const status = response.ui.status;
+      if (status) {
+        setPanelStatus(status);
+        setPanelBooking((booking) => booking?.id === status.booking_id ? { ...booking, status: status.status } : booking);
         setMobilePanel(true);
       }
-      if (response.ui.booking) { setPanelBooking(response.ui.booking); setMobilePanel(true); }
-      if (response.ui.status) { setPanelStatus(response.ui.status); setMobilePanel(true); }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      if (version !== viewVersion.current) return;
+      setError(err instanceof DispatchError || err instanceof Error ? err.message : 'Something went wrong.');
+      setFailedText(text);
     } finally {
-      setLoading(false);
+      if (version === viewVersion.current) setLoading(false);
     }
-  }, [user, userLocation]);
+  }, [user, userLocation, loadSessionMessages]);
 
   useEffect(() => {
     if (!historyLoaded || !initialMessage || sentInitial.current || !user) return;
     sentInitial.current = true;
+    navigate(location.pathname, { replace: true, state: null });
+    const version = viewVersion.current;
     (async () => {
       const title = initialMessage.length > 40 ? initialMessage.slice(0, 40) + '…' : initialMessage;
-      const { data } = await supabase.from('chat_sessions').insert({ title }).select('id').single();
-      if (!data) return;
+      const data = await api<{ id: string }>('/chat/sessions', { body: { title } }).catch(() => null);
+      if (version !== viewVersion.current) return;
+      if (!data) { setError("Could not start a conversation. Please try again."); return; }
       const sid = data.id as string;
+      activeSession.current = sid;
+      justCreatedSession.current = sid;
       setCurrentSessionId(sid);
       const userMsg: ChatMessage & { ts: Date } = { role: 'user', content: initialMessage, ts: new Date() };
       setMessages([userMsg]);
-      await sendMessage([{ role: 'user', content: initialMessage }], sid);
+      await sendMessage(initialMessage, sid);
       loadSessions();
     })();
-  }, [historyLoaded, initialMessage, user, sendMessage, loadSessions]);
+  }, [historyLoaded, initialMessage, user, sendMessage, loadSessions, navigate, location.pathname]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, loading]);
 
   async function startNewChat() {
+    viewVersion.current++;
+    activeSession.current = null;
+    setLoading(false);
+    setMobilePanel(false);
+    setInput('');
     setCurrentSessionId(null);
     setMessages([]);
     setPanelProviders([]);
     setPanelBooking(null);
     setPanelStatus(null);
     setHighlightedProvider(null);
+    setError('');
+    setFailedText(null);
     setHistoryLoaded(true);
     setMobileSidebar(false);
   }
 
   async function selectSession(sessionId: string) {
+    if (activeSession.current !== sessionId) {
+      viewVersion.current++;
+      activeSession.current = sessionId;
+      setLoading(false);
+      setInput('');
+      setMobilePanel(false);
+    }
     setCurrentSessionId(sessionId);
     setMobileSidebar(false);
   }
@@ -207,18 +298,27 @@ export default function Concierge() {
   async function submitText(text: string) {
     if (!text || loading || !user) return;
     setInput('');
+    const version = viewVersion.current;
     let sid = currentSessionId;
     if (!sid) {
+      setLoading(true);
       const title = text.length > 40 ? text.slice(0, 40) + '…' : text;
-      const { data } = await supabase.from('chat_sessions').insert({ title }).select('id').single();
-      if (!data) return;
+      const data = await api<{ id: string }>('/chat/sessions', { body: { title } }).catch(() => null);
+      if (version !== viewVersion.current) return;
+      if (!data) { setLoading(false); setError("Couldn't start a new chat. Please try again."); return; }
       sid = data.id as string;
+      activeSession.current = sid;
+      justCreatedSession.current = sid;
       setCurrentSessionId(sid);
     }
-    const userMsg: ChatMessage & { ts: Date } = { role: 'user', content: text, ts: new Date() };
-    const updatedMessages = [...messages, userMsg];
-    setMessages(updatedMessages);
-    await sendMessage(updatedMessages.map(({ role, content }) => ({ role, content })), sid);
+    setMessages((prev) => [...prev, { role: 'user', content: text, ts: new Date() }]);
+    await sendMessage(text, sid);
+    loadSessions();
+  }
+
+  async function retryFailed() {
+    if (!failedText || !currentSessionId || loading) return;
+    await sendMessage(failedText, currentSessionId);
     loadSessions();
   }
 
@@ -235,7 +335,7 @@ export default function Concierge() {
 
   const hasPanel = panelProviders.length > 0 || panelBooking || panelStatus;
 
-  const SessionsList = () => (
+  const sessionsList = (
     <>
       <div className="p-3 border-b border-line flex-shrink-0">
         <button onClick={startNewChat} className="btn-clay w-full py-2.5 text-sm">
@@ -260,19 +360,19 @@ export default function Concierge() {
     </>
   );
 
-  const PanelContent = () => (
+  const panelContent = (
     <>
       {panelBooking && (
         <div className="card rounded-3xl p-5 animate-fadeIn">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-display text-lg font-semibold text-ink flex items-center gap-2">
-              <CheckCircle2 size={18} className="text-agave" /> Booking confirmed
+              <CheckCircle2 size={18} className="text-agave" /> Booking details
             </h3>
             <span className="chip bg-agave-tint text-agave-dark capitalize">{panelBooking.status}</span>
           </div>
           <div className="grid grid-cols-2 gap-4 text-sm mb-4">
             <div><p className="text-ink-faint text-xs mb-0.5">Provider</p><p className="text-ink font-semibold">{panelBooking.provider_name}</p></div>
-            <div><p className="text-ink-faint text-xs mb-0.5">Price</p><p className="text-ink font-semibold">£{panelBooking.price}</p></div>
+            <div><p className="text-ink-faint text-xs mb-0.5">Starting hourly rate</p><p className="text-ink font-semibold">£{panelBooking.price}/h</p></div>
             <div><p className="text-ink-faint text-xs mb-0.5">When</p><p className="text-ink font-semibold">{new Date(panelBooking.scheduled_for).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}</p></div>
             <div><p className="text-ink-faint text-xs mb-0.5">Address</p><p className="text-ink font-semibold truncate">{panelBooking.address}</p></div>
           </div>
@@ -295,12 +395,14 @@ export default function Concierge() {
             {panelProviders.length} matching pros
           </h3>
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 mb-4">
-            {panelProviders.map((p) => (
+            {panelProviders.map((p, i) => (
               <ProviderCard
                 key={p.id}
+                index={i + 1}
                 provider={p}
                 highlighted={highlightedProvider === p.id}
                 onClick={() => setHighlightedProvider(p.id === highlightedProvider ? null : p.id)}
+                onBook={() => setBookingProvider(p)}
               />
             ))}
           </div>
@@ -320,7 +422,7 @@ export default function Concierge() {
     <div className="flex overflow-hidden h-[calc(100dvh-64px-64px)] md:h-[calc(100dvh-64px)]">
       {/* Sessions sidebar — desktop */}
       <div className="hidden md:flex flex-col w-52 flex-shrink-0 border-r border-line bg-canvas">
-        <SessionsList />
+        {sessionsList}
       </div>
 
       {/* Chat panel */}
@@ -333,7 +435,7 @@ export default function Concierge() {
           <span className="flex-1 text-ink-faint text-sm truncate text-center">
             {currentSessionId ? sessions.find((s) => s.id === currentSessionId)?.title ?? '' : 'New chat'}
           </span>
-          <button onClick={startNewChat} className="text-clay hover:text-clay-dark transition-colors"><SquarePen size={16} /></button>
+          <button aria-label="New chat" onClick={startNewChat} className="text-clay hover:text-clay-dark transition-colors"><SquarePen size={16} /></button>
         </div>
 
         {/* Messages */}
@@ -370,7 +472,9 @@ export default function Concierge() {
                   ? 'bg-clay text-white rounded-3xl rounded-br-md'
                   : 'bg-surface border border-line text-ink rounded-3xl rounded-bl-md shadow-soft'
               }`}>
-                <p className="whitespace-pre-wrap">{msg.content}</p>
+                {msg.role === 'assistant'
+                  ? <RichText text={msg.content} />
+                  : <p className="whitespace-pre-wrap">{msg.content}</p>}
                 <p className={`text-[11px] mt-1.5 ${msg.role === 'user' ? 'text-white/60 text-right' : 'text-ink-faint'}`}>{formatTime(msg.ts)}</p>
               </div>
             </div>
@@ -380,7 +484,13 @@ export default function Concierge() {
 
           {error && (
             <div className="flex items-center gap-2 text-coral text-sm bg-coral-tint border border-coral/20 rounded-2xl px-3 py-2.5">
-              <AlertCircle size={16} /><span>{error} — please try again.</span>
+              <AlertCircle size={16} className="flex-shrink-0" />
+              <span className="flex-1">{error}</span>
+              {failedText && (
+                <button onClick={retryFailed} disabled={loading} className="font-semibold underline underline-offset-2 disabled:opacity-50">
+                  Retry
+                </button>
+              )}
             </div>
           )}
 
@@ -405,9 +515,11 @@ export default function Concierge() {
                 onKeyDown={handleKeyDown}
                 placeholder="Describe what you need…"
                 rows={1}
+                maxLength={1000}
                 className="flex-1 bg-transparent text-ink text-sm placeholder:text-ink-faint focus:outline-none resize-none max-h-32 leading-relaxed pt-1.5"
               />
               <button
+                aria-label="Send message"
                 onClick={handleSend}
                 disabled={!input.trim() || loading}
                 className="flex-shrink-0 w-9 h-9 bg-clay hover:bg-clay-dark disabled:opacity-40 text-white rounded-full grid place-items-center transition-all active:scale-95"
@@ -419,7 +531,7 @@ export default function Concierge() {
         ) : (
           <div className="p-5 border-t border-line text-center flex-shrink-0">
             <p className="text-ink-soft text-sm mb-3">Sign in to chat with your assistant.</p>
-            <Link to="/login" className="btn-clay px-6 py-2.5 text-sm">Sign in</Link>
+            <Link to="/login" state={{ initialMessage }} className="btn-clay px-6 py-2.5 text-sm">Sign in</Link>
           </div>
         )}
       </div>
@@ -437,7 +549,7 @@ export default function Concierge() {
             </div>
           </div>
         ) : (
-          <PanelContent />
+          panelContent
         )}
       </div>
 
@@ -446,10 +558,18 @@ export default function Concierge() {
         <div className="md:hidden fixed inset-0 z-50 bg-canvas flex flex-col animate-fadeIn">
           <div className="flex items-center justify-between p-4 border-b border-line flex-shrink-0">
             <h2 className="font-display text-lg font-semibold text-ink">Results</h2>
-            <button onClick={() => setMobilePanel(false)} className="w-9 h-9 rounded-full bg-sand grid place-items-center"><X size={18} className="text-ink" /></button>
+            <button aria-label="Close results" onClick={() => setMobilePanel(false)} className="w-9 h-9 rounded-full bg-sand grid place-items-center"><X size={18} className="text-ink" /></button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5"><PanelContent /></div>
+          <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-5">{panelContent}</div>
         </div>
+      )}
+
+      {bookingProvider && (
+        <BookingModal
+          provider={bookingProvider as unknown as Provider}
+          onClose={() => setBookingProvider(null)}
+          onBooked={(id) => { setBookingProvider(null); navigate(`/bookings/${id}`); }}
+        />
       )}
 
       {/* Mobile sessions drawer */}
@@ -458,9 +578,9 @@ export default function Concierge() {
           <div className="absolute left-0 top-0 bottom-0 w-72 bg-canvas border-r border-line flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between px-4 py-3 border-b border-line flex-shrink-0">
               <h3 className="font-display font-semibold text-ink">Conversations</h3>
-              <button onClick={() => setMobileSidebar(false)} className="text-ink-soft hover:text-ink transition-colors"><X size={18} /></button>
+              <button aria-label="Close chats" onClick={() => setMobileSidebar(false)} className="text-ink-soft hover:text-ink transition-colors"><X size={18} /></button>
             </div>
-            <SessionsList />
+            {sessionsList}
           </div>
         </div>
       )}

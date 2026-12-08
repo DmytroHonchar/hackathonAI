@@ -74,3 +74,8 @@ export function categoryMeta(id: string): CategoryMeta {
     }
   );
 }
+
+/** Shown when a provider has no photo of their own. */
+export function providerPhoto(p: { photo_url?: string | null }) {
+  return p.photo_url || 'https://images.unsplash.com/photo-1620653713380-7a34b773fef8?w=320&h=320&fit=crop&auto=format&q=75';
+}

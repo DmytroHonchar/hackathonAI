@@ -1,6 +1,6 @@
-import { Star, MapPin, Zap, Globe, BadgeCheck } from 'lucide-react';
+import { Star, MapPin, Zap, Globe } from 'lucide-react';
 import type { Provider, DispatchUiProviderItem } from '../lib/types';
-import { categoryMeta } from '../lib/categories';
+import { categoryMeta, providerPhoto } from '../lib/categories';
 
 type CardProvider = Provider | DispatchUiProviderItem;
 
@@ -10,9 +10,11 @@ interface ProviderCardProps {
   highlighted?: boolean;
   onBook?: () => void;
   compact?: boolean;
+  /** Card number the AI refers to ("#2"). */
+  index?: number;
 }
 
-export default function ProviderCard({ provider, onClick, highlighted, onBook, compact }: ProviderCardProps) {
+export default function ProviderCard({ provider, onClick, highlighted, onBook, compact, index }: ProviderCardProps) {
   const extraLanguages = provider.languages.filter((l) => l !== 'English');
   const cat = categoryMeta(provider.category);
   const CatIcon = cat.icon;
@@ -30,10 +32,15 @@ export default function ProviderCard({ provider, onClick, highlighted, onBook, c
       <div className="flex gap-3.5">
         <div className="relative flex-shrink-0">
           <img
-            src={provider.photo_url ?? `https://i.pravatar.cc/160?u=${provider.id}`}
+            src={providerPhoto(provider)}
             alt={provider.name}
             className="w-16 h-16 rounded-2xl object-cover bg-sand"
           />
+          {index != null && (
+            <span className="absolute -top-1.5 -left-1.5 min-w-6 h-6 px-1.5 rounded-full grid place-items-center bg-ink text-canvas text-xs font-bold ring-2 ring-surface">
+              #{index}
+            </span>
+          )}
           <span className={`absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full grid place-items-center ring-2 ring-surface ${cat.tintBg}`}>
             <CatIcon size={12} className={cat.tintText} />
           </span>
@@ -42,9 +49,8 @@ export default function ProviderCard({ provider, onClick, highlighted, onBook, c
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
-              <h3 className="font-semibold text-ink text-[15px] leading-tight truncate flex items-center gap-1">
-                {provider.name}
-                <BadgeCheck size={14} className="text-agave flex-shrink-0" />
+              <h3 className="font-semibold text-ink text-[15px] leading-tight break-words">
+                <button type="button" onClick={(e) => { e.stopPropagation(); onClick?.(); }} className="text-left hover:underline">{provider.name}</button>
               </h3>
               <p className={`text-xs font-semibold mt-0.5 ${cat.tintText}`}>{cat.label}</p>
             </div>
@@ -69,7 +75,7 @@ export default function ProviderCard({ provider, onClick, highlighted, onBook, c
               </span>
             )}
             <span className="text-ink-soft">
-              from <span className="font-bold text-ink">£{provider.price_from}</span>
+              from <span className="font-bold text-ink">£{provider.price_from}/h</span>
             </span>
           </div>
         </div>
